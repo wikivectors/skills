@@ -28,9 +28,19 @@ Do not use it for things Wikipedia does not cover (private data, live prices, co
 Every call needs `Authorization: Bearer $WIKIVECTORS_KEY`. Just make the call; run
 each curl as its own command. Your harness may ask the user to approve it the first time.
 
-If it answers `missing_api_key` or `invalid_api_key`, tell the user: get a free key
-(1,000 searches a month, no card) at https://wikivectors.com/account, then
-`export WIKIVECTORS_KEY=wv_live_...` and start the agent again.
+If it answers `missing_api_key` or `invalid_api_key`, you can get the user a free key
+(1,000 searches a month, no card). Ask for their email, then:
+
+```bash
+curl -s https://wikivectors.com/v1/keys/agent -H "Content-Type: application/json" \
+  -d '{"email": "their@email.com", "app": "Your agent name"}'
+```
+
+Tell them: "Check your email and approve code XXXX-XXXX" (the `code` it returned).
+Then poll the `poll_url` it returned every 5 seconds with a plain `curl -s <poll_url>`
+until `status` is `approved` (the reply holds `key`) or `denied`. It ends in 15 minutes.
+Tell the user to save it with `export WIKIVECTORS_KEY=wv_live_...` (or in their shell
+profile). Or they can get one at https://wikivectors.com/account.
 Never print the key, write it into files you commit, or put it in a URL.
 
 ## 1. Search (start here)
