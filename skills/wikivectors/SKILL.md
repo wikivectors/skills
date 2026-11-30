@@ -1,6 +1,6 @@
 ---
 name: wikivectors
-description: Look up facts in current English Wikipedia (updated within the hour) and cite them. Use when a task needs a fact you might not know or that may have changed since your training cutoff (this year's news, recent winners, office holders, release dates, deaths, sports results), a rare or exact fact (dates, numbers, names), a Wikipedia page's text or infobox, which page a name means, or a source link to cite. Calls the WikiVectors API with curl and the WIKIVECTORS_KEY environment variable.
+description: Look up facts in current English Wikipedia (updated within the hour) and cite them. Use when a task needs a fact you might not know or that may have changed since your training cutoff (this year's news, recent winners, office holders, release dates, deaths, sports results), a rare or exact fact (dates, numbers, names), a Wikipedia page's text or infobox, which page a name means, pages related to a topic, what changed on a page, or a source link to cite. Calls the WikiVectors API with curl and the WIKIVECTORS_KEY environment variable.
 license: MIT
 metadata:
   homepage: https://wikivectors.com
@@ -101,6 +101,39 @@ curl -s https://wikivectors.com/v1/identify \
 
 Use `match` only when `sure` is true; otherwise read `candidates` or send a better hint.
 
+## 5. Pages like a page
+
+```bash
+curl -s https://wikivectors.com/v1/similar \
+  -H "Authorization: Bearer $WIKIVECTORS_KEY" -H "Content-Type: application/json" \
+  -d '{"title": "Ada Lovelace", "limit": 5}'
+```
+
+Gives the closest paragraph of each page most like it, closest first (related topics,
+"more like this"). Send `{"passage_id": 123}` instead (a `passage_id` from a search
+result) to find pages like one paragraph.
+
+## 6. Find pages by title
+
+```bash
+curl -s -G https://wikivectors.com/v1/titles -H "Authorization: Bearer $WIKIVECTORS_KEY" \
+  --data-urlencode 'prefix=2026 in ' --data-urlencode 'limit=25'
+```
+
+Lists pages whose title starts with `prefix`, or matches `pattern` where `*` is any text
+(`List of * rivers`). Most-read first; `sort=newest` for newest edit first. Use it when
+you don't know the exact title, then call `/v1/pages` or `/facts` with it.
+
+## 7. What changed since
+
+```bash
+curl -s -G https://wikivectors.com/v1/changes -H "Authorization: Bearer $WIKIVECTORS_KEY" \
+  --data-urlencode 'pages=Mount Everest|Ada Lovelace' --data-urlencode 'since=2026-11-20T00:00:00Z'
+```
+
+Edits, moves and deletes in the last 30 days, oldest first, with the paragraphs that
+changed and a `diff_url`. Narrow it with `pages` (split by `|`), `prefix` or `pattern`.
+
 ## Citing
 
 Wikipedia text is CC BY-SA 4.0. When you show facts from WikiVectors:
@@ -121,7 +154,7 @@ Errors look like `{"error": {"code", "message"}}`.
 
 ## More
 
-- Change feed and page watches (get told when a page changes): https://wikivectors.com/docs
+- Page watches (we POST to your URL when a page changes): https://wikivectors.com/docs/watches
 - Full reference for agents: https://wikivectors.com/llms.txt
 - OpenAPI: https://wikivectors.com/openapi.json
 - MCP server (same tools, no curl): `claude mcp add --transport http wikivectors https://wikivectors.com/mcp --header "Authorization: Bearer $WIKIVECTORS_KEY"`
