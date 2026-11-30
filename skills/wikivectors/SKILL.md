@@ -80,7 +80,9 @@ curl -s https://wikivectors.com/v1/pages \
 
 1-20 titles. Follows redirects ("JFK" gives "John F. Kennedy"). Each page has `found`,
 `text` (the opening paragraph), `description`, `disambiguation` (true = a list of
-namesakes: pick a more exact title) and `is_person`.
+namesakes: pick a more exact title) and `is_person`. Add `"full": true` (1-5 titles)
+to read the whole page: `sections` plus `passages`, every paragraph in order with
+its `section` and `passage_id`. Same price.
 
 Infobox facts (born, died, office, founders, population) as data:
 
