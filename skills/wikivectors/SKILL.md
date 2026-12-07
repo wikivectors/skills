@@ -53,7 +53,7 @@ curl -s https://wikivectors.com/v1/search \
 
 Ask in plain words, like you would ask a person. `limit` is 1-20; 5 is usually enough.
 The answer is `{"results": [...]}`; each result has `title`, `section`, `text`, `url`,
-`revision_id`, `exact_title_match`, `description` and `score`. Read the `text` of the
+`revision_id`, `exact_title_match`, `description`, `match` (0-1: how well it fits) and `score`. Read the `text` of the
 top results and answer from them. If they do not answer it, search again with other
 words before you fall back to memory, and say so if you do.
 
@@ -66,7 +66,7 @@ curl -s https://wikivectors.com/v1/answer \
 ```
 
 Returns `answer` (shortest right answer, or null), `detail` (1-3 sentences with `[1]`
-style citations), `answered` (false when Wikipedia does not say) and `sources`.
+style citations), `answered` (false when Wikipedia does not say, with `no_answer_reason`) and `sources`.
 Add `"options": ["a", "b"]` (2-10) to make it pick one. Costs 5 searches; use
 search when you can read the paragraphs yourself.
 
@@ -82,7 +82,9 @@ curl -s https://wikivectors.com/v1/pages \
 `text` (the opening paragraph), `description`, `disambiguation` (true = a list of
 namesakes: pick a more exact title) and `is_person`. Add `"full": true` (1-5 titles)
 to read the whole page: `sections` plus `passages`, every paragraph in order with
-its `section` and `passage_id`. Same price.
+its `section` and `passage_id`. Same price. Add `"as_of": "2020-06-01"` (or a time,
+1-5 titles) to read each page as Wikipedia had it then, cited to that old revision
+(`revision_id`, `permalink`).
 
 Infobox facts (born, died, office, founders, population) as data:
 
@@ -92,6 +94,17 @@ curl -s https://wikivectors.com/v1/pages/Sam_Altman/facts \
 ```
 
 `status` is ok, none (no infobox) or pending (HTTP 202: wait a few seconds, retry).
+Add `?as_of=2019-01-01` to get the box as Wikipedia had it on that date (who ran
+a company then), cited to that old revision.
+
+A page's tables (lists, rankings, results by state) as columns and rows:
+
+```bash
+curl -s https://wikivectors.com/v1/pages/List_of_Olympic_Games_host_cities/tables   -H "Authorization: Bearer $WIKIVECTORS_KEY"
+```
+
+`tables` is a list of `{section, caption, columns, rows, rows_total}`; merged cells
+are filled in, so each row has one value per column. Same `status` as facts.
 
 ## 4. Which page does a name mean?
 
