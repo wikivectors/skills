@@ -70,6 +70,19 @@ style citations), `answered` (false when Wikipedia does not say, with `no_answer
 Add `"options": ["a", "b"]` (2-10) to make it pick one. Costs 5 searches; use
 search when you can read the paragraphs yourself.
 
+Many checks in one call (up to 10 typed questions run side by side, 5 searches each; failed checks are not charged):
+
+```bash
+curl -s https://wikivectors.com/v1/answer \
+  -H "Authorization: Bearer $WIKIVECTORS_KEY" -H "Content-Type: application/json" \
+  -d '{"checks": [
+    {"name": "alive", "question": "Is Ada Lovelace alive?", "type": "yes_no"},
+    {"name": "born", "question": "In what year was Ada Lovelace born?", "type": "number"}
+  ]}'
+```
+
+`type` is `yes_no` (`value` true/false), `choice` (with `options`), `number` (from cited text) or `text` (default). Each check returns `value`, `answer`, `detail`, `answered`, `no_answer_reason` and `sources`.
+
 ## 3. Pages you can name
 
 ```bash
@@ -80,7 +93,8 @@ curl -s https://wikivectors.com/v1/pages \
 
 1-20 titles. Follows redirects ("JFK" gives "John F. Kennedy"). Each page has `found`,
 `text` (the opening paragraph), `description`, `disambiguation` (true = a list of
-namesakes: pick a more exact title) and `is_person`. Add `"full": true` (1-5 titles)
+namesakes: pick a more exact title) and `is_person`. A close misspelling ("Elon Muskk")
+stays `found: false` with `did_you_mean` naming close titles to retry. Add `"full": true` (1-5 titles)
 to read the whole page: `sections` plus `passages`, every paragraph in order with
 its `section` and `passage_id`. Same price. Add `"as_of": "2020-06-01"` (or a time,
 1-5 titles) to read each page as Wikipedia had it then, cited to that old revision
@@ -103,8 +117,11 @@ A page's tables (lists, rankings, results by state) as columns and rows:
 curl -s https://wikivectors.com/v1/pages/List_of_Olympic_Games_host_cities/tables   -H "Authorization: Bearer $WIKIVECTORS_KEY"
 ```
 
-`tables` is a list of `{section, caption, columns, rows, rows_total}`; merged cells
-are filled in, so each row has one value per column. Same `status` as facts.
+`tables` is a list of `{section, caption, columns, rows, rows_total, notes}`; merged
+cells are filled in, so each row has one value per column; `notes` (when present) are
+the lines under the last row ("Democratic hold", "Source: ..."). Same `status` as facts. Add `?table=1`
+for just the first table, and `&format=csv` to get it as a CSV file (column names, then rows;
+the citation is in the `X-Wikipedia-Permalink` and `X-Attribution` headers).
 
 ## 4. Which page does a name mean?
 
@@ -172,4 +189,5 @@ Errors look like `{"error": {"code", "message"}}`.
 - Page watches (we POST to your URL when a page changes): https://wikivectors.com/docs/watches
 - Full reference for agents: https://wikivectors.com/llms.txt
 - OpenAPI: https://wikivectors.com/openapi.json
-- MCP server (same tools, no curl): `claude mcp add --transport http wikivectors https://wikivectors.com/mcp --header "Authorization: Bearer $WIKIVECTORS_KEY"`
+- Example apps (cited answer, batch fact-check, ground any LLM, watch pages): https://github.com/wikivectors/examples
+- MCP server (same tools, no curl): `claude mcp add --transport http wikivectors https://wikivectors.com/mcp --header "Authorization: Bearer $WIKIVECTORS_KEY"` — or try local stdio MCP with no key (500 free tries/hr for search and pages): `npx -y wikivectors`
