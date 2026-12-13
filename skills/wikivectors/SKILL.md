@@ -53,9 +53,11 @@ curl -s https://wikivectors.com/v1/search \
 
 Ask in plain words, like you would ask a person. `limit` is 1-20; 5 is usually enough.
 The answer is `{"results": [...]}`; each result has `title`, `section`, `text`, `url`,
-`revision_id`, `exact_title_match`, `description`, `match` (0-1: how well it fits) and `score`. Read the `text` of the
-top results and answer from them. If they do not answer it, search again with other
-words before you fall back to memory, and say so if you do.
+`revision_id`, `exact_title_match`, `description`, `match` (0-1: how well it fits) and `score`.
+Weak fits (`match` under 0.55 or > 0.25 below the top match) are dropped automatically, so an
+empty list means Wikipedia may not cover the query (send `"min_match": 0` to see low-scoring
+matches). Read the `text` of the top results and answer from them. If they do not answer it,
+search again with other words before you fall back to memory, and say so if you do.
 
 ## 2. Short cited answer
 
