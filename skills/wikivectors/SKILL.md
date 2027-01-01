@@ -168,6 +168,14 @@ curl -s -G https://wikivectors.com/v1/changes -H "Authorization: Bearer $WIKIVEC
 Edits, moves and deletes in the last 30 days, oldest first, with the paragraphs that
 changed and a `diff_url`. Narrow it with `pages` (split by `|`), `prefix` or `pattern`.
 
+To semantically search only newly added or changed paragraphs in a date window (excluding old unchanged paragraphs, metadata-only edits, and reverts):
+
+```bash
+curl -s https://wikivectors.com/v1/changes/search \
+  -H "Authorization: Bearer $WIKIVECTORS_KEY" -H "Content-Type: application/json" \
+  -d '{"query": "Anthropic Claude Desktop", "days": 7, "limit": 5}'
+```
+
 ## Citing
 
 Wikipedia text is CC BY-SA 4.0. When you show facts from WikiVectors:
@@ -182,7 +190,7 @@ Wikipedia text is CC BY-SA 4.0. When you show facts from WikiVectors:
 Errors look like `{"error": {"code", "message"}}`.
 
 - `missing_api_key` / `invalid_api_key`: the key is not set or wrong (see "The key").
-- `quota_exceeded`: free searches used up; more at https://wikivectors.com/account ($2 per 1,000).
+- `quota_exceeded`: free searches used up; more at https://wikivectors.com/account ($1 per 1,000).
 - `rate_limited`: over 10 calls a second; wait a second and retry.
 - `answer_unavailable`: answers are paused; use `/v1/search` instead.
 
@@ -192,4 +200,4 @@ Errors look like `{"error": {"code", "message"}}`.
 - Full reference for agents: https://wikivectors.com/llms.txt
 - OpenAPI: https://wikivectors.com/openapi.json
 - Example apps (cited answer, batch fact-check, ground any LLM, watch pages): https://github.com/wikivectors/examples
-- MCP server (same tools, no curl): `claude mcp add --transport http wikivectors https://wikivectors.com/mcp --header "Authorization: Bearer $WIKIVECTORS_KEY"` — or try local stdio MCP with no key (500 free tries/hr for search and pages): `npx -y wikivectors`
+- MCP server (same tools, no curl): `claude mcp add --transport http wikivectors https://wikivectors.com/mcp --header "Authorization: Bearer $WIKIVECTORS_KEY"` — or try local stdio MCP with no key (20 free tries/hr for search and pages): `npx -y wikivectors`
